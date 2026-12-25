@@ -1,0 +1,640 @@
+/* =====================================================================
+   TERA TRẦN — DIGITAL FASHION MAGAZINE PORTFOLIO (V2 ART DIRECTION)
+   Thiết kế theo chuẩn tạp chí thời trang: tối giản có chủ đích,
+   phân cấp kiểu chữ sắc nét, không dùng chi tiết trang trí thừa.
+   ===================================================================== */
+
+:root {
+  /* Hệ màu đặt tên cụ thể từ chất liệu giấy ảnh, mực in và sơn mài */
+  --paper: #f6f2ec;        /* Trắng ngà giấy in ảnh */
+  --paper-tint: #ece6dc;   /* Nền phụ ấm nhẹ */
+  --obsidian: #161412;     /* Đen than phòng triển lãm */
+  --ink: #1e1b18;          /* Mực chính */
+  --ink-soft: #4e4943;     /* Chữ phụ dễ đọc */
+  --ink-muted: #766f66;    /* Chú thích trầm */
+  --rule: rgba(30, 27, 24, 0.14);
+  --rule-strong: rgba(30, 27, 24, 0.36);
+  --burgundy: #5d1a24;     /* Đỏ rượu vang trầm cho chương kết */
+  --burgundy-deep: #431119;
+  --on-dark: #f5f1ea;
+  --on-dark-muted: rgba(245, 241, 234, 0.68);
+  --on-dark-rule: rgba(245, 241, 234, 0.18);
+
+  /* Hai họ chữ rõ vai trò, hỗ trợ hoàn hảo dấu tiếng Việt */
+  --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Nhịp chuyển động tiết chế, mượt (cubic-bezier(.22,.61,.36,1)) */
+  --ease-editorial: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --header-h: 72px;
+  --container: 1400px;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: hidden;
+  line-height: 1.65;
+  font-size: 15px;
+}
+
+body.no-scroll {
+  overflow: hidden;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 1.5px solid var(--burgundy);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+/* =====================================================================
+   THANH TIẾN TRÌNH CUỘN & MÀN CHUYỂN CẢNH
+   ===================================================================== */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--burgundy);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 1050;
+  pointer-events: none;
+}
+
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  background: var(--obsidian);
+  z-index: 1200;
+  transform: translateY(100%);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-curtain__mark {
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+  letter-spacing: 0.04em;
+  color: rgba(245, 241, 234, 0.92);
+  font-weight: 400;
+}
+
+.page-curtain.is-entering {
+  animation: curtainEnter 0.4s var(--ease-curtain) forwards;
+}
+
+.page-curtain.is-leaving {
+  animation: curtainLeave 0.48s var(--ease-curtain) forwards;
+}
+
+@keyframes curtainEnter {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0%);
+  }
+}
+
+@keyframes curtainLeave {
+  from {
+    transform: translateY(0%);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+/* =====================================================================
+   CON TRỎ CHUỘT TÙY CHỈNH (CHỈ HIỆN TRÊN MÁY TÍNH CÓ CHUỘT)
+   ===================================================================== */
+.custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  border-radius: 999px;
+  background: var(--burgundy);
+  pointer-events: none;
+  z-index: 1300;
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 0.24s var(--ease-editorial),
+    height 0.24s var(--ease-editorial),
+    margin 0.24s var(--ease-editorial),
+    background 0.22s ease,
+    border-color 0.22s ease,
+    opacity 0.2s ease;
+  will-change: transform;
+}
+
+.custom-cursor.is-visible {
+  opacity: 0.9;
+}
+
+.custom-cursor.is-link {
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  background: transparent;
+  border: 1px solid var(--burgundy);
+}
+
+.custom-cursor.has-label {
+  width: auto;
+  min-width: 96px;
+  height: 34px;
+  padding-inline: 14px;
+  margin-left: -48px;
+  margin-top: -17px;
+  background: var(--obsidian);
+  border: 1px solid rgba(245, 241, 234, 0.28);
+}
+
+.custom-cursor__label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--on-dark);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.custom-cursor.has-label .custom-cursor__label {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 820px) {
+  .custom-cursor {
+    display: none !important;
+  }
+}
+
+/* =====================================================================
+   THANH ĐIỀU HƯỚNG CỐ ĐỊNH TỐI GIẢN (KÍCH CỠ DỄ ĐỌC, RÕ VAI TRÒ)
+   ===================================================================== */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-h);
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding-inline: var(--gutter);
+  transition: background 0.32s ease, border-color 0.32s ease, color 0.32s ease;
+  border-bottom: 1px solid transparent;
+  color: var(--ink);
+}
+
+.site-header.is-hero-light {
+  color: var(--on-dark);
+}
+
+.site-header.is-scrolled {
+  background: rgba(246, 242, 236, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  border-bottom-color: var(--rule);
+}
+
+.site-header.is-dark-view {
+  color: var(--on-dark);
+}
+
+.site-header.is-dark-view.is-scrolled {
+  background: rgba(22, 20, 18, 0.92);
+  color: var(--on-dark);
+  border-bottom-color: var(--on-dark-rule);
+}
+
+.brand-mark {
+  justify-self: start;
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 1.95vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+}
+
+.site-nav {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: clamp(1.4rem, 2.6vw, 2.6rem);
+}
+
+.site-nav__link {
+  position: relative;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  padding-block: 6px;
+  transition: opacity 0.2s ease;
+}
+
+.site-nav__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.28s var(--ease-editorial);
+}
+
+.site-nav__link:hover::after,
+.site-nav__link.is-active::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.header-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.audio-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 13px;
+  font-weight: 400;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+  transition: border-color 0.22s ease, background 0.22s ease;
+}
+
+.audio-toggle:hover {
+  border-color: currentColor;
+}
+
+.audio-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+
+.audio-bars i {
+  display: block;
+  width: 1.8px;
+  height: 4px;
+  background: currentColor;
+}
+
+.audio-toggle.is-playing .audio-bars i:nth-child(1) {
+  animation: eqPulse 0.9s ease-in-out infinite;
+}
+.audio-toggle.is-playing .audio-bars i:nth-child(2) {
+  animation: eqPulse 0.72s ease-in-out 0.15s infinite;
+}
+.audio-toggle.is-playing .audio-bars i:nth-child(3) {
+  animation: eqPulse 0.85s ease-in-out 0.3s infinite;
+}
+
+@keyframes eqPulse {
+  0%,
+  100% {
+    height: 3px;
+  }
+  50% {
+    height: 11px;
+  }
+}
+
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  width: 34px;
+  height: 34px;
+}
+
+.menu-toggle span {
+  display: block;
+  width: 100%;
+  height: 1.4px;
+  background: currentColor;
+  transition: transform 0.28s var(--ease-editorial);
+}
+
+.menu-toggle.is-open span:first-child {
+  transform: translateY(3.7px) rotate(45deg);
+}
+.menu-toggle.is-open span:last-child {
+  transform: translateY(-3.7px) rotate(-45deg);
+}
+
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  background: var(--obsidian);
+  color: var(--on-dark);
+  z-index: 990;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--header-h) + 2.5rem) var(--gutter) 2.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-12px);
+  transition: opacity 0.32s var(--ease-editorial), transform 0.36s var(--ease-editorial);
+}
+
+.mobile-menu.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.mobile-menu__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.mobile-menu__link {
+  font-family: var(--font-serif);
+  font-size: clamp(2.4rem, 11vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--on-dark-muted);
+  transition: color 0.22s ease, padding-left 0.28s var(--ease-editorial);
+}
+
+.mobile-menu__link:hover,
+.mobile-menu__link.is-active {
+  color: var(--on-dark);
+  padding-left: 0.5rem;
+}
+
+.mobile-menu__footer {
+  border-top: 1px solid var(--on-dark-rule);
+  padding-top: 1.25rem;
+  font-size: 13.5px;
+  color: var(--on-dark-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+@media (max-width: 820px) {
+  .site-header {
+    grid-template-columns: 1fr auto;
+  }
+  .site-nav {
+    display: none;
+  }
+  .menu-toggle {
+    display: inline-flex;
+  }
+  .audio-toggle__text {
+    display: none;
+  }
+  .audio-toggle {
+    padding: 8px 10px;
+  }
+}
+
+/* =====================================================================
+   HIỆU ỨNG XUẤT HIỆN KHI CUỘN (TIẾT CHẾ 500–740ms)
+   ===================================================================== */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.68s var(--ease-editorial), transform 0.72s var(--ease-editorial);
+}
+
+[data-reveal='clip'] {
+  transform: none;
+  opacity: 1;
+  clip-path: inset(8% 0 0 0);
+  transition: clip-path 0.76s var(--ease-editorial);
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+[data-reveal='clip'].is-revealed {
+  clip-path: inset(0 0 0 0);
+}
+
+/* =====================================================================
+   KIỂU CHỮ CHƯƠNG & NÚT HÀNH ĐỘNG (KHÔNG DÙNG EYEBROW / MŨI TÊN THỪA)
+   ===================================================================== */
+.section-kicker {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-muted);
+  letter-spacing: 0.01em;
+}
+
+.btn-editorial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  padding: 0.85rem 1.7rem;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  background: transparent;
+  transition: background 0.2s var(--ease-editorial),
+    color 0.2s var(--ease-editorial),
+    border-color 0.2s var(--ease-editorial);
+}
+
+.btn-editorial:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn-editorial--primary {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: var(--on-dark);
+}
+
+.btn-editorial--primary:hover {
+  background: var(--burgundy-deep);
+  border-color: var(--burgundy-deep);
+}
+
+.btn-editorial--light {
+  border-color: rgba(245, 241, 234, 0.76);
+  color: var(--on-dark);
+}
+
+.btn-editorial--light:hover {
+  background: var(--on-dark);
+  color: var(--obsidian);
+}
+
+.btn-editorial--inverted {
+  background: var(--on-dark);
+  border-color: var(--on-dark);
+  color: var(--burgundy-deep);
+}
+
+.btn-editorial--inverted:hover {
+  background: #fff;
+  border-color: #fff;
+  color: var(--obsidian);
+}
+
+/* =====================================================================
+   CHÂN TRANG
+   ===================================================================== */
+.site-footer {
+  border-top: 1px solid var(--on-dark-rule);
+  padding-block: 2.2rem;
+  background: var(--obsidian);
+  color: var(--on-dark-muted);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  font-size: 13px;
+}
+
+.site-footer__brand {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  letter-spacing: 0.025em;
+  color: var(--on-dark);
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  font-size: 13px;
+}
+
+.site-footer__links a:hover {
+  color: var(--on-dark);
+}
+
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translate(-50%, 14px);
+  background: var(--obsidian);
+  color: var(--on-dark);
+  border: 1px solid var(--on-dark-rule);
+  padding: 0.75rem 1.35rem;
+  font-size: 13px;
+  z-index: 1400;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.28s var(--ease-editorial);
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__slide-img {
+    animation: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}
